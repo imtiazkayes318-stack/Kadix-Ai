@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated KADIX AI user profile and cloud preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in profile and workspace greeting."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional Google account email."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google account avatar URL."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["auto", "en", "bn"],
+          "description": "Preferred AI conversation language."
+        },
+        "responseStyle": {
+          "type": "string",
+          "enum": ["balanced", "concise", "detailed"],
+          "description": "Preferred AI response depth."
+        },
+        "memoryConsentEnabled": {
+          "type": "boolean",
+          "description": "Whether the user allows AI memory retrieval and consent prompts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredLanguage",
+        "responseStyle",
+        "memoryConsentEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A persistent AI conversation owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short preview of the latest message."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of messages in this conversation."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the conversation is pinned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "lastMessagePreview",
+        "messageCount",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual turn in a user's AI conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Parent chat document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Turn speaker role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message markdown content."
+        },
+        "hasImageAttachment": {
+          "type": "boolean",
+          "description": "True if this message included a local image analysis."
+        },
+        "attachmentLabel": {
+          "type": "string",
+          "description": "Optional non-sensitive label for the analyzed image."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Optional error summary if generation failed."
+        },
+        "sequenceNumber": {
+          "type": "integer",
+          "description": "Monotonic ordering index within the chat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "chatId",
+        "role",
+        "text",
+        "hasImageAttachment",
+        "sequenceNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiMemory": {
+      "title": "AiMemory",
+      "description": "User-approved long-term personal memory item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short memory label."
+        },
+        "content": {
+          "type": "string",
+          "description": "Memory fact or instruction approved by the user."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["preference", "language", "project", "instruction", "general"],
+          "description": "Memory category."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this memory is active in Gemini context."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "content",
+        "category",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and cloud AI preferences."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Private user conversation metadata."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private conversation messages."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/AiMemory" },
+      "description": "User-approved long-term personal AI memories."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "KADIX AI",
+  "description": "KADIX DIGITAL official AI assistant powered by Gemini, voice interaction, multimodal image analysis, personal AI memory, and KADIX Store integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
